@@ -1,0 +1,32 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      strip_nfc:
+        description: '去掉 NFC 权限（免费 Apple ID 自签用）'
+        type: boolean
+        default: false
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build
+        run: |
+          chmod +x scripts/make-ipa.sh
+          if [ "${{ inputs.strip_nfc }}" = "true" ]; then
+            bash scripts/make-ipa.sh --strip-nfc
+          else
+            bash scripts/make-ipa.sh
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElevatorCardAssistant-unsigned-ipa
+          path: ElevatorCardAssistant-unsigned.ipa
+          if-no-files-found: error
